@@ -14,8 +14,8 @@ def parsing(argv):
     file = open(argv[1], 'r')
     return file.read().split(',')
 
-def add_twices(range, answer):
-    start, end = int(range[0]), int(range[1])
+def add_twices(_range, answer):
+    start, end = int(_range[0]), int(_range[1])
     while start <= end:
         start_string = str(start)
         if len(start_string) % 2 == 0:
@@ -23,12 +23,44 @@ def add_twices(range, answer):
             end_number = start_string[len(start_string) // 2:]
             if begin_number == end_number:
                 print(RED + str(answer + int(start_string)) + RESET + " ← " + start_string)
-                answer += int(start_string)
+                answer += start
+        start += 1
+    return answer
+
+def compare_with_the_rest_of_the_string(pattern, rest):
+    pattern_length = len(pattern)
+    rest_length = len(rest)
+    if not pattern_length or rest_length < pattern_length:
+        return False
+    counter = 0
+    i = 0
+    while i < rest_length:
+        if pattern == rest[i : i+pattern_length]:
+            counter += 1
+        else:
+            return False
+        i += pattern_length
+        if i == rest_length:
+            return True
+    return False
+
+def add_repetitions(_range, answer):
+    start, end = int(_range[0]), int(_range[1])
+    while start <= end:
+        start_string = str(start)
+        for i in range(len(start_string) + 1):
+            comparison_is_valid = compare_with_the_rest_of_the_string(start_string[:i], start_string[i:])
+            if comparison_is_valid:
+                print(GREEN + str(answer + start) + " ← " + str(start) + RESET)
+                answer += start
+                break
         start += 1
     return answer
 
 if __name__ == '__main__':
     ranges = parsing(argv)
     answer = 0
-    for range in ranges:
-        answer = add_twices(range.split('-'), answer)
+    for _range in ranges:
+        answer = add_repetitions(_range.split('-'), answer)
+        print(BLUE + str(_range) + " ← " + str(answer) + RESET)
+    print(BLUE + "Answer: " + str(answer) + RESET)
